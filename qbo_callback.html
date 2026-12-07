@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>CK388 Data Warehouse - QuickBooks Connection</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; color: #222; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  p { line-height: 1.5; }
+  textarea { width: 100%; height: 90px; font-family: Consolas, monospace; font-size: 13px; padding: 8px; box-sizing: border-box; }
+  button { margin-top: 10px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  .ok { color: #1a7f37; }
+  .err { color: #b42318; }
+  .note { font-size: 13px; color: #666; margin-top: 24px; }
+</style>
+</head>
+<body>
+<h1>CK388 Data Warehouse</h1>
+<p id="msg">Reading the response from QuickBooks...</p>
+<div id="box" style="display:none">
+  <textarea id="code" readonly></textarea>
+  <button id="copy">Copy</button> <span id="copied" class="ok"></span>
+  <p>Paste this into the <b>qbo_connect.py</b> window, then close this page.</p>
+</div>
+<p class="note">This page only displays the one-time code QuickBooks returns. It sends nothing anywhere and stores nothing. The code expires in a few minutes and works only once.</p>
+
+<script>
+(function () {
+  var qs = window.location.search.replace(/^\?/, "");
+  var params = new URLSearchParams(qs);
+  var msg = document.getElementById("msg");
+
+  // Remove the code from the address bar and history right away.
+  try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+
+  if (params.get("error")) {
+    msg.className = "err";
+    msg.textContent = "QuickBooks returned an error: " + params.get("error") +
+      ". Close this page and run qbo_connect.py again.";
+    return;
+  }
+  if (!params.get("code") || !params.get("realmId") || !params.get("state")) {
+    msg.className = "err";
+    msg.textContent = "No connection code found. Start from qbo_connect.py, not by opening this page directly.";
+    return;
+  }
+
+  msg.className = "ok";
+  msg.textContent = "Access approved. Copy the text below.";
+  document.getElementById("code").value = qs;
+  document.getElementById("box").style.display = "block";
+
+  document.getElementById("copy").onclick = function () {
+    var t = document.getElementById("code");
+    t.select();
+    var done = function () { document.getElementById("copied").textContent = "Copied"; };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t.value).then(done, function () { document.execCommand("copy"); done(); }); }
+    else { document.execCommand("copy"); done(); }
+  };
+})();
+</script>
+</body>
+</html>
